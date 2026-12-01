@@ -1,0 +1,31 @@
+# Secrets: never commit, never copy to the GPU machine
+.env
+.env.*
+
+# Data: rebuilt by scripts/fetch_data.py and scripts/prepare_data.py.
+# It includes harmful test prompts and third-party data under their own licenses.
+data/
+
+# Run outputs: adapters, model answers, judge verdicts, tables
+runs/
+results/
+vm_results/
+*.tgz
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Editors
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# The course proposal: it holds names, student IDs, and review comments
+*.docx

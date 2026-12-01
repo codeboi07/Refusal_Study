@@ -1,0 +1,12 @@
+# The GPU VM. torch, transformers, and peft are pinned to the versions the tests ran on.
+torch==2.13.0
+transformers==5.24.1
+peft==0.22.0
+accelerate
+bitsandbytes
+huggingface_hub
+safetensors
+pyyaml
+rouge-score
+scipy
+pytest

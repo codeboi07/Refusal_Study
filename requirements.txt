@@ -1,0 +1,12 @@
+# Any machine without a large GPU: tests, judge, analysis.
+# The GPU machine uses requirements-gpu.txt.
+# transformers and peft are pinned to the versions the tests ran on.
+torch
+transformers==5.24.1
+peft==0.22.0
+huggingface_hub
+rouge-score
+scipy
+pyyaml
+openai
+pytest
