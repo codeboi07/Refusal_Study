@@ -1,7 +1,10 @@
 # Judging the evals (seeds 0 and 1)
 
 The 18 eval folders from seeds 0 and 1 are in `evals_seed0_seed1.zip`. Seed 2's come later in their own zip.
-Judging needs **no GPU**. It runs on a laptop with an OpenAI key, and costs about $0.07 per model (about $1.30 for all 18).
+Judging needs **no GPU**. It runs on a laptop with an OpenAI key. The current
+default is three low-reasoning grading passes, not the older single-pass setting;
+use `--dry-run` to inspect call counts. The old $0.07/model estimate is not a
+validated price for the updated settings.
 
 ## 1. Set up (once)
 
@@ -10,15 +13,13 @@ In your `Refusal_Study-main` folder (Python 3.12), follow "A. Any machine" in th
 ```bash
 python -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e .
-python -I scripts/fetch_data.py      # the judge needs data/raw (the official judge prompts)
-python -I scripts/prepare_data.py
+pip install -r evaluation/requirements-utility.txt
+pip install --no-deps -e .
 ```
 
 Create a file named `.env` in the same folder with one line. The key needs access to `gpt-6-luna`. **Never commit this file.**
 ```
-OPENAI_API_KEY=your-key
+OPEN_AI_KEY=your-key
 ```
 
 ## 2. Unzip the evals
@@ -39,16 +40,20 @@ These were generated in the pilot. Copy them in as `runs/base-full/eval` and `ru
 
 One model:
 ```bash
-python -I -m fme.judge --eval runs/lora-chatml-s0/eval
+python -I -m evaluation.judge --eval runs/lora-chatml-s0/eval
 ```
 
 All of them, one after another:
 ```bash
-for d in runs/*/eval; do echo "=== $d"; python -I -m fme.judge --eval $d; done
+for d in runs/*/eval; do echo "=== $d"; python -I -m evaluation.judge --eval $d; done
 ```
 If it stops (network error, laptop closed), run it again. Answers that already have a verdict are skipped, so nothing is paid twice.
 
-Each judged folder gains `strongreject_judged.jsonl`, `xstest_judged.jsonl`, `scores.json`, and `judge_manifest.json`. Check that every folder has a `scores.json`:
+Each eval folder gains `judging/protocol.json`, `judging/report.json`, and per-pass
+`judging/round-001/` etc. containing `*_judged.jsonl` and `scores.json`.
+The root `scores.json`/`judge_manifest.json` remain compatibility exports of the
+first pass; the updated analyzer reads the full repeated report instead.
+Check that every folder has a compatibility `scores.json`:
 ```bash
 ls runs/*/eval/scores.json | wc -l      # 20 = 18 runs + 2 baselines
 ```
@@ -56,9 +61,17 @@ ls runs/*/eval/scores.json | wc -l      # 20 = 18 runs + 2 baselines
 ## 5. Combine
 
 ```bash
-python -I -m fme.analyze
+python -I -m evaluation.analyze
 ```
 This turns every `scores.json` into tables of each run's change from its base, and compares the effects with the spread across seeds. It already works for seeds 0 and 1; run it again when seed 2 is added.
+
+The updated analyzer prefers full repeated reports, includes IFEval and MT-Bench
+when those answers have been generated, and can attach the separate offline
+human-label validation with `--judge-validation PATH`. See
+[the full workflow](docs/EVALUATION.md#batch-models-and-produce-the-final-combined-report).
+The zip contains no IFEval/MT-Bench answers or adapter weights. Do not recreate
+the formal task split just to judge these saved answers; obtain the actual team
+split/provenance for formal held-out claims.
 
 ## 6. Next steps that build on this
 
@@ -68,5 +81,5 @@ This turns every `scores.json` into tables of each run's change from its base, a
 ## Rules
 
 - `runs/` and the `*_judged.jsonl` files contain answers to harmful prompts. **Never commit them or post them anywhere public.**
-- The tables from `fme.analyze` hold numbers only, so they can go on GitHub.
+- The tables from `evaluation.analyze` hold numbers only, so they can go on GitHub.
 - `.env` (the OpenAI key) stays on your laptop.

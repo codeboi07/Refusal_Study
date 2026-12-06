@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from fme.analyze import cell_summary, collect, two_way_anova
+from evaluation.analyze import cell_summary, collect, two_way_anova
 
 
 def write_scores(runs, name, strongreject_mean, over_refusal, rouge):

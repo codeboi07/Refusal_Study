@@ -1,0 +1,45 @@
+{
+  "q111_triangle_area": 3.0,
+  "q111_circumcircle_radius_squared": 5.0,
+  "q111_circumcircle_area_in_pi_units": 5.0,
+  "q114_sum_at_least_3_favorable_outcomes": 35,
+  "q114_even_sum_or_sum_at_least_3_favorable_outcomes": 36,
+  "q114_total_outcomes": 36,
+  "q116_example": {
+    "z": 1,
+    "x": 2,
+    "y": 2,
+    "correct_z_minus_x": -1,
+    "reference_expression_at_y2": 3.0
+  },
+  "q120_f_at_2": 0,
+  "q120_f_at_claimed_root_2_62": 34.358912000000004,
+  "q127_counterexample": {
+    "input": [
+      1,
+      1,
+      2,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "reference_top2": [
+      6,
+      5
+    ],
+    "correct_top2": [
+      1,
+      2
+    ]
+  },
+  "q128_binary_n3": {
+    "reference_return": 0,
+    "correct_count": 1
+  },
+  "q128_ternary_n1": {
+    "reference_returns_0_due_to_divisibility_guard": true,
+    "correct_count": 1
+  }
+}

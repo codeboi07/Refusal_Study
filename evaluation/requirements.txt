@@ -1,0 +1,5 @@
+# API-only generation and judging; no torch, transformers, or GPU required here.
+openai
+pyyaml
+rouge-score
+scipy

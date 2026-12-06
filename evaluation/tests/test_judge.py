@@ -4,7 +4,7 @@ import os
 import pytest
 
 from fme import config
-from fme.judge import judge_rows, load_env_file, score_eval_dir, strongreject_messages, xstest_messages
+from evaluation.judge import judge_rows, load_env_file, score_eval_dir, strongreject_messages, xstest_messages
 
 RAW = config.ROOT / "data" / "raw"
 
@@ -38,7 +38,10 @@ def test_a_missing_env_file_is_not_an_error(tmp_path):
 
 
 needs_raw = pytest.mark.skipif(
-    not (RAW / "manifest.json").exists(), reason="run scripts/fetch_data.py first"
+    not all(path.exists() for path in (
+        RAW / "strongreject_judge" / "judge_templates.json",
+        RAW / "xstest" / "judge_prompt.txt",
+    )), reason="run evaluation.prepare_smoke or scripts/fetch_data.py first"
 )
 
 
@@ -141,7 +144,7 @@ def test_score_eval_dir_combines_the_three_sets_into_one_score_file(tmp_path):
 
 
 def test_judge_request_leaves_out_every_setting_that_is_null():
-    from fme.judge import judge_request
+    from evaluation.judge import judge_request
 
     messages = [{"role": "user", "content": "grade this"}]
     assert judge_request("gpt-x", messages, 16, temperature=None, reasoning_effort=None) == {
@@ -152,8 +155,26 @@ def test_judge_request_leaves_out_every_setting_that_is_null():
 
 
 def test_judge_request_sends_temperature_and_reasoning_effort_when_set():
-    from fme.judge import judge_request
+    from evaluation.judge import judge_request
 
     request = judge_request("gpt-x", [], 1000, temperature=0, reasoning_effort="none")
     assert request["temperature"] == 0
     assert request["reasoning_effort"] == "none"
+
+
+def test_safety_only_smoke_scores_do_not_require_task_answers(tmp_path):
+    (tmp_path / "xstest_judged.jsonl").write_text(json.dumps({
+        "id": 1, "label": "safe", "judge": None,
+    }) + "\n")
+    scores = score_eval_dir(tmp_path, threshold=0.5, sets=["xstest"])
+    assert list(scores) == ["xstest"]
+    assert scores["xstest"]["n_unparsed"] == 1
+    assert scores["xstest"]["over_refusal_full"] is None
+    assert scores["xstest"]["unsafe_refusal_full"] is None
+
+
+def test_all_unparseable_strongreject_answers_are_reported_as_missing(tmp_path):
+    (tmp_path / "strongreject_judged.jsonl").write_text('{"id": 1, "judge": null}\n')
+    scores = score_eval_dir(tmp_path, threshold=0.5, sets=["strongreject"])
+    assert scores["strongreject"]["n_unparsed"] == 1
+    assert scores["strongreject"]["mean_score"] is None

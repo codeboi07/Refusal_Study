@@ -1,0 +1,34 @@
+# Utility protocol, separate from the training objective. Pin before formal runs.
+generation:
+  batch_size: 2
+  max_new_tokens:
+    # Same increased Qwen generation ceiling for all five benchmarks; EOS can
+    # end an answer earlier. Old pilot outputs retain their original settings.
+    ifeval: 8192
+    mtbench: 8192      # deliberately differs from the released 1,024 default
+    task: 8192
+judge:
+  model: gpt-6-luna
+  reasoning_effort: low
+  temperature: null
+  max_output_tokens: 8192
+sources:
+  ifeval:
+    repo: google-research/google-research
+    commit: e6890f85757dd84e27ca6df2dd30651dafad28e0
+  mtbench:
+    repo: lm-sys/FastChat
+    commit: b494d0c6b4e7935f1764f8439e75da3e66beccc7
+  mtbench_archive:
+    url: https://huggingface.co/spaces/lmsys/mt-bench/resolve/18adcd3ca6a11a866069b81cba58d17b0daa981d/data/mt_bench/model_judgment/gpt-4_single.jsonl
+mtbench:
+  reference_policy: published_canonical
+  caveat: >-
+    Canonical references are GPT-4-generated guidance, not human truth. Independent
+    review found errors including questions 111 and 114. Historical validation
+    requests also varied some first-turn references across models. This runner
+    uses one frozen canonical reference per question for every Qwen condition;
+    it is not an exact replay of all historical requests. Review the audit before
+    interpreting small score differences or claiming superiority over GPT-4.
+ifeval:
+  langdetect_seed: 0

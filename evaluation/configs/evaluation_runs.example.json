@@ -1,0 +1,23 @@
+{
+  "defaults": {
+    "backend": "local",
+    "data-dir": "data/processed",
+    "repeats": 3
+  },
+  "runs": [
+    {"name": "base-full", "base": "full"},
+    {"name": "base-4bit", "base": "4bit"},
+    {
+      "name": "lora-chatml-s0",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/lora-chatml-s0/adapter",
+      "baseline": "@base-full"
+    },
+    {
+      "name": "qlora-chatml-s0",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/qlora-chatml-s0/adapter",
+      "baseline": "@base-4bit"
+    }
+  ]
+}

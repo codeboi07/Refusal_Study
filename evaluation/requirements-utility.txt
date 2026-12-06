@@ -1,0 +1,6 @@
+-r requirements.txt
+# Official IFEval checker dependencies; these versions are tested locally.
+absl-py==2.5.1
+langdetect==1.0.9
+nltk==3.10.4
+immutabledict==4.2.2

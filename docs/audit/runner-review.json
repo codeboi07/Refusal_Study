@@ -1,0 +1,55 @@
+{
+  "review_type": "independent agent code review; no external human/API/billing certification",
+  "regression_tests_passed": 80,
+  "regression_test_files": [
+    "tests/test_utility.py",
+    "tests/test_evaluation.py",
+    "tests/test_judge.py",
+    "tests/test_scoring.py",
+    "tests/test_api_generate.py",
+    "tests/test_data.py"
+  ],
+  "real_model_execution": false,
+  "paid_api_calls": 0,
+  "cloud_operations": 0,
+  "production_edits_by_reviewer": false,
+  "sha256": {
+    "src/fme/run_utility.py": "2512e7950599d15a744a730bdf82c854cd6c84a4744fbda0dc990609a7c71726",
+    "src/fme/utility.py": "6cc163ea03a20fe8641848fe2dd5371613d0e2fc489f1ee95b7b9745c9f025aa",
+    "src/fme/utility_generation.py": "ecd849e087ce98a07a94bf17a9b329a16f083c74352d28a3ef53788580fda59a",
+    "src/fme/generate.py": "dda66059ed0f732e4e5366e263775f2664a614d2c332013c6083792ff3c69e2c",
+    "src/fme/judge.py": "09a5f39a88d66d069cc94715f54180183d3ef12324c8e48097b219ef3cd034fa",
+    "src/fme/run_evaluation.py": "930a38d83a62e151722392130feaa49223425c8b6275c5c17240b689323df6e9",
+    "configs/utility.yaml": "bde6fb50321a4d3ff351ead9898cd04d7038e2d9321c00989798363c036d6f9a",
+    "configs/study.yaml": "995b29169701eb038eb73993984e095a8d95cf49c70a922cae1e6b0cfd3927da",
+    "requirements-utility.txt": "b64a12bef6767966b69065b413b2be4e7325b8b2b699bf804fbb3f23447ac2fd",
+    "tests/test_utility.py": "9e99d4f6ffe07bef6bc381bd259eae364a8f235dc50177e21636f494b20c5e9f",
+    "README.md": "9adbce3c59930cc6f697c1d9bceccf01991a62c94bc4b4d8b111bcd55df2ec89",
+    "docs/EVALUATION.md": "4e1c26cb736308f79600f7eb91c48ae9b170b608025bf29d2627eea03aca1a10",
+    "src/fme/evaluation.py": "3fb26443acd2ce2c8bb0d9dcde75e552248dc88d0faaa5edd2780f2b1b3de810",
+    "src/fme/formats.py": "a9381dc2c9185eefa699d3c1e8fc0f998317ffa428740db70f14c7b7acfc16ef",
+    "tests/test_api_generate.py": "0d18e7208d2918bb28d211a2db60c9b8bd3039e25edaf9905b884ab75a6df0c5",
+    "tests/test_evaluation.py": "047095f852158f7dca7914e24a98e0246e0c8764f5dedd15fd8242c50e928355"
+  },
+  "regression_tests_deselected": 1,
+  "deselected_test": "tests/test_data.py::test_longest_format_length_is_the_longest_of_the_three_formats",
+  "deselection_reason": "transformers unavailable; tokenizer fixture setup cannot run in isolated evaluation environment",
+  "implementing_agent_broader_checker_test": {
+    "performed_by": "implementing agent; artifact inspected by reviewer, not independently rerun",
+    "artifact": "/Users/siddharthgowda/Documents/Codex/2026-12-01/this-is-an-excellent-well-controlled/outputs/utility-runner-readiness/checker-integration.json",
+    "artifact_sha256": "dbc52f59aed18889211be7016d9fa831d977665e4e3afffdefd6d99223eb8500",
+    "reported_prompts": 541,
+    "reported_instruction_instances": 834,
+    "reported_types": 25,
+    "reported_two_pass_identical": true,
+    "source_hashes_independently_matched": {
+      "evaluation_lib.py": true,
+      "instructions.py": true,
+      "instructions_registry.py": true,
+      "instructions_util.py": true,
+      "LICENSE": true
+    },
+    "actual_qwen_results": false
+  },
+  "legacy_readme_supervised_terminator_claim": "corrected and independently inspected"
+}
