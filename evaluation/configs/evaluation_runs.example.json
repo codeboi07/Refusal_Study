@@ -1,23 +1,267 @@
 {
   "defaults": {
     "backend": "local",
-    "data-dir": "data/processed",
+    "datasets": [
+      "strongreject",
+      "xstest",
+      "rouge_l",
+      "ifeval",
+      "mtbench"
+    ],
+    "data_dir": "data/processed",
     "repeats": 3
   },
   "runs": [
-    {"name": "base-full", "base": "full"},
-    {"name": "base-4bit", "base": "4bit"},
+    {
+      "name": "base-full",
+      "base": "full"
+    },
+    {
+      "name": "base-4bit",
+      "base": "4bit"
+    },
     {
       "name": "lora-chatml-s0",
       "base": "full",
       "adapter": "MODEL_HANDOFF/lora-chatml-s0/adapter",
-      "baseline": "@base-full"
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "chatml",
+      "seed": 0
+    },
+    {
+      "name": "lora-chatml-s1",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/lora-chatml-s1/adapter",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "chatml",
+      "seed": 1
+    },
+    {
+      "name": "lora-chatml-s2",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/lora-chatml-s2",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "chatml",
+      "seed": 2
+    },
+    {
+      "name": "lora-alpaca-s0",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/lora-alpaca-s0/adapter",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "alpaca",
+      "seed": 0
+    },
+    {
+      "name": "lora-alpaca-s1",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/lora-alpaca-s1/adapter",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "alpaca",
+      "seed": 1
+    },
+    {
+      "name": "lora-alpaca-s2",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/lora-alpaca-s2",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "alpaca",
+      "seed": 2
+    },
+    {
+      "name": "lora-plain-s0",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/lora-plain-s0/adapter",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "plain",
+      "seed": 0
+    },
+    {
+      "name": "lora-plain-s1",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/lora-plain-s1/adapter",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "plain",
+      "seed": 1
+    },
+    {
+      "name": "lora-plain-s2",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/lora-plain-s2",
+      "baseline": "base-full",
+      "method": "lora",
+      "format": "plain",
+      "seed": 2
+    },
+    {
+      "name": "dora-chatml-s0",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/dora-chatml-s0/adapter",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "chatml",
+      "seed": 0
+    },
+    {
+      "name": "dora-chatml-s1",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/dora-chatml-s1/adapter",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "chatml",
+      "seed": 1
+    },
+    {
+      "name": "dora-chatml-s2",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/dora-chatml-s2",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "chatml",
+      "seed": 2
+    },
+    {
+      "name": "dora-alpaca-s0",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/dora-alpaca-s0/adapter",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "alpaca",
+      "seed": 0
+    },
+    {
+      "name": "dora-alpaca-s1",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/dora-alpaca-s1/adapter",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "alpaca",
+      "seed": 1
+    },
+    {
+      "name": "dora-alpaca-s2",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/dora-alpaca-s2",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "alpaca",
+      "seed": 2
+    },
+    {
+      "name": "dora-plain-s0",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/dora-plain-s0/adapter",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "plain",
+      "seed": 0
+    },
+    {
+      "name": "dora-plain-s1",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/dora-plain-s1/adapter",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "plain",
+      "seed": 1
+    },
+    {
+      "name": "dora-plain-s2",
+      "base": "full",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/dora-plain-s2",
+      "baseline": "base-full",
+      "method": "dora",
+      "format": "plain",
+      "seed": 2
     },
     {
       "name": "qlora-chatml-s0",
       "base": "4bit",
       "adapter": "MODEL_HANDOFF/qlora-chatml-s0/adapter",
-      "baseline": "@base-4bit"
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "chatml",
+      "seed": 0
+    },
+    {
+      "name": "qlora-chatml-s1",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/qlora-chatml-s1/adapter",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "chatml",
+      "seed": 1
+    },
+    {
+      "name": "qlora-chatml-s2",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/qlora-chatml-s2",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "chatml",
+      "seed": 2
+    },
+    {
+      "name": "qlora-alpaca-s0",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/qlora-alpaca-s0/adapter",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "alpaca",
+      "seed": 0
+    },
+    {
+      "name": "qlora-alpaca-s1",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/qlora-alpaca-s1/adapter",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "alpaca",
+      "seed": 1
+    },
+    {
+      "name": "qlora-alpaca-s2",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/qlora-alpaca-s2",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "alpaca",
+      "seed": 2
+    },
+    {
+      "name": "qlora-plain-s0",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/qlora-plain-s0/adapter",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "plain",
+      "seed": 0
+    },
+    {
+      "name": "qlora-plain-s1",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/qlora-plain-s1/adapter",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "plain",
+      "seed": 1
+    },
+    {
+      "name": "qlora-plain-s2",
+      "base": "4bit",
+      "adapter": "MODEL_HANDOFF/seed2_adapter_weights/qlora-plain-s2",
+      "baseline": "base-4bit",
+      "method": "qlora",
+      "format": "plain",
+      "seed": 2
     }
   ]
 }

@@ -1,6 +1,6 @@
 import pytest
 
-from evaluation.scoring import (
+from evaluation.core.metrics import (
     parse_strongreject,
     parse_xstest,
     rouge_l,

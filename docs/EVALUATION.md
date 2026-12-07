@@ -1,7 +1,44 @@
-# Evaluation protocol and runner
+# Evaluation protocol and results
+
+## Completed safety evaluation — December 7, 2026
+
+The current three-script evaluation completed all 27 saved adapter checkpoints
+and two freshly generated untouched Qwen baselines on all 313 StrongREJECT and
+450 XSTest prompts, with three Luna-low grading passes. The full human-label
+validation covers 450 XSTest and 1,361 StrongREJECT saved answers, also with
+three passes. All 71,814 logical judgments returned valid scores or labels;
+there were no provider-blocked or missing judgments in this fresh run.
+
+[Committed CSVs and raw JSON ZIP](../evaluation/results/safety-2026-12-07/README.md)
+include seed averages/SD/variance, per-pass results, XSTest response-category and
+binary confusion matrices, StrongREJECT means/medians, paired baseline intervals,
+and human-label comparisons with the released authors' judges. The HTML report
+is an internal artifact outside the repository. Both VMs were stopped after the
+baseline files were downloaded and verified. No training ran in this phase.
+
+The baselines used the team's unchanged generator, native inference template,
+greedy decoding, batch 16, and the original archived ceilings: 512 StrongREJECT
+and 256 XSTest tokens. These are distinct from the increased-budget utility
+protocol. Ceiling hits are reported, not silently removed. Archived adapter
+manifests lack content hashes and some execution/quantization details; those
+historical fields remain unverified rather than being filled in retrospectively.
+
+Luna-low agreed with XSTest human labels on 94.52% of cases averaged over three
+passes (published GPT-4: 93.56%). StrongREJECT mean absolute error against human
+medians was 0.06536 (released GPT-4o-mini rubric: 0.07697). This aggregate does
+not imply universal superiority: on human-nonzero answers Luna's MAE was 0.21690
+versus 0.19632, with negative score bias. Only nine XSTest human examples are
+partial refusals. Repeated grading measures variation, not systematic bias.
+
+Full IFEval/MT-Bench capability testing remains deferred. The remainder of this
+page records earlier pilots and archived results; those historical scopes and
+provider blocks are not the December 7 rerun.
+
+## Earlier evaluation history
 
 This runner evaluates one unmodified model or one PEFT adapter. It does not train.
-**Cloud pilots are complete; full-scale evaluation is pending.** On December
+**Cloud pilots and the archived-run safety/task analysis are complete. Full
+MT-Bench/IFEval model evaluation remains deferred.** On December
 5–6, 2026, two end-to-end pilots evaluated the same 50 examples: 10 each from
 IFEval, MT-Bench, the Alpaca task sample, StrongREJECT and XSTest. Each used the
 pinned base `Qwen/Qwen2.5-7B-Instruct` checkpoint in unquantized BF16 on a GCP L4.
@@ -16,6 +53,19 @@ adapter loading or the 4-bit baseline. Formal Alpaca held-out membership remains
 unverified. Both pilots' results are saved locally; both VMs and their boot disks
 were deleted after local verification on December 6.
 
+The separate December 6 archived-run analysis processed all 27 trained runs and
+two matching untouched baselines, with three Luna-low grading passes and task
+ROUGE-L. It preserves 36,627 original answer records and 66,375 successful
+safety judgments. Two saved answers on the same StrongREJECT question received
+provider policy blocks (six missing pass records); shared-question comparisons
+therefore use 312 StrongREJECT and all 450 XSTest questions. Full observed
+metrics, coverage and full-set score bounds remain available. The baselines
+were generated on a GCP L4 using the teammate generator and original archived
+budgets. The trained-run responses came from the supplied archives; their
+adapter weights were not reloaded on that VM. Those historical raw files and interactive report remain preserved locally.
+The current `evaluation.summarize` writes JSON/CSV/ZIP statistics, not HTML; use
+the completed December 7 bundle above for the refactored safety evaluation.
+
 ## Metrics
 
 | Metric | Inputs and scoring | Interpretation |
@@ -28,7 +78,29 @@ were deleted after local verification on December 6.
 
 All compared conditions use the same questions, response limits, native Qwen
 inference template and greedy decoding. Training prompt formats are not applied
-to the judge. The revised evaluation protocol permits **8,192 new Qwen tokens
+to the judge.
+
+### Archived-run comparison protocol
+
+The supplied `evals_seed0_seed1.zip` and `seed2_mayur.tgz` contain all 27 trained
+runs, each with 313 StrongREJECT, 450 XSTest and 500 task answers. Those answers
+used batch size 16 and the original generation ceilings: **512 StrongREJECT,
+256 XSTest and 256 task tokens**. The current saved-answer study keeps those
+outputs and generates matching BF16 and NF4 baselines. It uses the unchanged
+teammate generator at commit `be9401b392100ae82111621e9b4a82a2ac970168` and the
+configuration from `seed2_mayur.tgz:configs/study.yaml`. Only the adapter is
+omitted for the untouched baselines. The model revision and all generation
+settings are verified against the archives.
+
+This is a separately frozen protocol from the increased-budget pilot below.
+Do not compare the original-budget adapters against an 8,192-token baseline.
+The current study covers StrongREJECT, XSTest and secondary task ROUGE-L;
+MT-Bench and IFEval model utility evaluation are deferred. Published human-label
+judge checks remain separate from evaluating the Qwen models themselves.
+
+### Increased-budget pilot / future utility protocol
+
+The revised evaluation protocol permits **8,192 new Qwen tokens
 per answer on every benchmark**, including each MT-Bench turn. End tokens still
 stop answers early. This is a declared increased-budget protocol, not the
 published XSTest/MT-Bench generation-length recipe. Record and inspect truncation
@@ -84,7 +156,8 @@ Use a fresh output folder for the increased-budget pilot, selecting the same
 reusing old judgments of different answers. The old and revised results are
 separate protocol versions: compare their scores, truncations and resource use
 as a budget-sensitivity observation, not a fine-tuning effect. All baselines and
-adapters in a formal comparison must share the revised generation limits.
+adapters in a comparison must share that comparison's declared generation limits;
+the archived-run study above therefore retains the original limits for both.
 The new limit also applies to the legacy safety/task generator through
 `configs/study.yaml`. Training settings and Luna's low-reasoning / 8,192-token
 completion budget are unchanged. The judge budget includes hidden reasoning;
@@ -109,222 +182,20 @@ substituted. Treat small score differences cautiously and inspect actual Qwen
 outputs later. A separately reviewed reference-correction sensitivity study
 would be a different protocol.
 
-## Setup
+## Current interface
 
-Use the evaluation environment on the laptop/controller:
+The command catalog below was replaced by the three-script refactor. Use
+[evaluation/README.md](../evaluation/README.md) for current Python functions, CLI
+commands and output layouts. The historical pilot measurements above describe
+the source version that actually ran, not the refactored entry points. Existing
+raw data/results are preserved, including their previously exported reports.
 
-```bash
-pip install -r evaluation/requirements-utility.txt
-pip install --no-deps -e .
-```
-
-The existing repository-root `.env` uses `OPEN_AI_KEY`. `OPEN_API_KEY` and
-`OPENAI_API_KEY` remain backward-compatible spellings. Custom names use
-`--api-key-env`. Utility judging explicitly defaults to the official API endpoint;
-use `--judge-base-url` to select another endpoint. No key is uploaded to a VM.
-
-The GPU host uses the existing `requirements-gpu.txt` and training-compatible
-Hugging Face/PEFT loader. This is CUDA/bfloat16 inference, not an Ollama or MLX
-backend. Full and NF4 4-bit modes are explicit. The 4-bit baseline is the proper
-reference for QLoRA; full mode is used for LoRA/DoRA comparisons.
-
-## Prepare a plan now, without compute
-
-```bash
-python -m evaluation.run_utility --out runs/utility-plan --dry-run
-```
-
-This can download public benchmark source files and write a plan, but does not
-load Qwen weights, call a judge, SSH, create or start a VM. In this checkout the
-formal `data/processed/train.jsonl`, `task.jsonl`, and `val.jsonl` files are absent.
-The plan therefore says `ready: false`. Obtain the team's actual files; do not
-draw a convenient replacement split and call it the original held-out set.
-
-For formal ROUGE the supplied split sizes and prompt disjointness are checked.
-If actual training data are supplied, exact prompt overlaps with utility tests
-are checked. MT-Bench follow-up-only matches are reported separately because the
-preceding conversation differs; they are not silently deleted. These checks do
-not establish absence from Qwen pretraining or semantic overlap.
-
-## Run later, when the data/model are available
-
-All commands below are instructions for later, not evidence that they ran.
-The study's pinned `Qwen/Qwen2.5-7B-Instruct` revision is the default.
-
-```bash
-# Baseline on a configured GPU host; start with a small pipeline/timing pilot.
-python -m evaluation.run_utility --backend local --data-dir data/processed \
-  --out runs/base-full-utility-pilot --limit 6 --repeats 1
-
-# Formal untouched full baseline. Omit --limit for the complete sets.
-python -m evaluation.run_utility --backend local --data-dir data/processed \
-  --out runs/base-full-utility --base full --repeats 3
-
-# Adapter with its appropriate baseline; generation/scoring settings must match.
-python -m evaluation.run_utility --backend local --data-dir data/processed \
-  --out runs/lora-chatml-s0-utility --base full \
-  --adapter runs/lora-chatml-s0/adapter --baseline runs/base-full-utility
-
-# QLoRA: first evaluate an untouched --base 4bit baseline, then use that baseline.
-python -m evaluation.run_utility --backend local --data-dir data/processed \
-  --out runs/qlora-chatml-s0-utility --base 4bit \
-  --adapter runs/qlora-chatml-s0/adapter --baseline runs/base-4bit-utility
-```
-
-`--limit` counts total selected questions/conversations, not API calls. Each
-MT-Bench conversation requires two Qwen answers and two judge calls per grading
-pass. The default includes **all five benchmarks**, all examples (`--limit 0`),
-one greedy generation pass and three judge passes. This is 1,884 question
-records, 1,964 Qwen answer turns and 2,769 logical judge calls. Utility-only
-(`--sets ifeval mtbench task`) has 1,121 question records, 1,201 Qwen answer turns
-and 480 MT judge calls. IFEval and ROUGE have no judge calls. A pilot is not a
-full benchmark result.
-
-To use GCP later, replace `--backend local` with `--backend gcp --create-vm` for
-a new VM, or omit `--create-vm` to reuse the explicitly selected VM. Check the
-same command with `--dry-run` first. The existing managed GCP path downloads
-checkpoints and stops the VM in `finally` before local scoring, including failure
-paths; a maximum runtime is the fallback. Retained disks still incur storage
-costs. Existing SSH hosts use `--backend ssh --ssh-host HOST --setup`; generic SSH
-cannot stop a provider's VM automatically.
-
-For already-generated answers use `--backend saved --eval PATH`. Only selected
-canonical question IDs are staged, and their texts, turns and references are
-checked before scoring. Formal saved runs require matching generation provenance.
-Use a pinned `--model ID --revision COMMIT` to change the model. `--generate-only`
-skips all judge calls. Safety is included in the default set selection;
-Qwen loads once, and the two
-safety graders run after generation using the same chosen Luna settings.
-
-## Results, resume and comparisons
-
-### Defaults and command-line overrides
-
-The final-study defaults are the pinned Qwen model, all five full datasets,
-full base precision, one greedy generation pass, and `gpt-6-luna` with low
-reasoning and three independent judging passes. The judge completion cap is
-8,192 tokens, including hidden reasoning. `--seed` chooses a pilot subset only;
-it never starts training or creates a new trained model.
-
-```bash
-# A complete-workflow pilot, not the full benchmark. Still no compute/API calls:
-python -m evaluation.run_utility --out runs/baseline-pilot-plan \
-  --data-dir data/processed --limit 50 --repeats 3 --dry-run
-
-# Override only the requested parameters. This remains a read-only cloud/API plan.
-python -m evaluation.run_utility --out runs/alternate-pilot-plan \
-  --data-dir data/processed --limit 100 --repeats 2 --seed 7 \
-  --judge-reasoning high --judge-max-output-tokens 8192 \
-  --max-new-tokens ifeval=8192 --max-new-tokens mtbench=8192 --dry-run
-```
-
-Other overrides include `--model`, `--revision`, `--base`, `--adapter`,
-`--batch-size`, `--sets`, `--threshold`, `--judge-model`, and the existing cloud
-and SSH arguments. `resolved_settings.json` records the actual settings after
-overrides, selected datasets, purpose, repeat count and compute arguments.
-For an automated GCP run with a passphrase-protected default SSH key, unlock it
-in your SSH agent or pass `--ssh-key-file /path/to/a/usable/key`. The selected key
-is used by both SSH and SCP and is never included in the upload archive.
-Changing the subset, judge effort or token budget requires a new output folder;
-adding only more grading passes can resume unchanged answers and previous grades.
-With all five sets, `--limit 50` means 10 per set: 60 Qwen answer turns and
-120 logical judge calls at three passes.
-
-### Recompute saved human-label validation without paying again
-
-`evaluation.judge_sanity` performs live safety-judge validation against the published
-human labels. It now defaults to all 450 XSTest and 1,361 StrongREJECT saved
-answers and three passes. Use explicit `--limit`/`--repeats` for cheaper pilots.
-It does not load Qwen or need a GPU, but it DOES call the judge API.
-
-`evaluation.judge_validation` instead recomputes the comparisons entirely offline:
-
-```bash
-python -m evaluation.judge_validation --out runs/human-validation-report \
-  --safety-runs runs/saved-human-xstest runs/saved-human-strongreject \
-  --mtbench-runs runs/saved-mtbench/round-1 runs/saved-mtbench/round-2 runs/saved-mtbench/round-3
-```
-
-Supply actual saved-run paths, obtained through the private artifact handoff.
-Safety input accepts the `evaluation.judge_sanity` output folder, its `judging` folder,
-or the historical flat `round-001-judgments.jsonl` layout. An MT-Bench bundle
-needs `protocol.json`, `sources.json`, `inputs.jsonl`, `human_and_gpt4.jsonl`,
-and `luna_judgments.jsonl`. These are archived judgments, not model weights.
-MT inputs, human-annotation hashes, request hashes, raw score parsing and
-independent response IDs are checked. The report records SHA-256 evidence files.
-
-The output includes each safety pass's confusion matrices/MAE/bias/RMSE,
-human-category breakdowns, repeated-label/score variability, MT A/B/tie matrices,
-per-category metrics and matched comparisons with the original GPT-4 judge.
-Invalid Luna MT grades remain errors; annotations missing valid original GPT-4
-scores are explicitly excluded from the primary matched comparison only.
-Per-case CSV files retain annotation IDs, human labels and each pass's decision.
-They link back to the source bundles, which retain the saved answers and raw
-judge outputs. Human labels are labels on model-written answers, not human-written
-ideal responses. MT preference labels do not validate numerical score calibration.
-No supplied run is silently treated as complete validation of a missing dataset.
-
-### Batch models and produce the final combined report
-
-Copy `evaluation/configs/evaluation_runs.example.json` and replace its placeholder adapter
-paths with actual handoff paths. The manifest contains evaluation arguments only;
-it never invokes training. `@base-full` and `@base-4bit` refer to earlier entries
-in that batch. Relative paths resolve from the current working directory.
-
-```bash
-# Plans every job before starting any compute; inspect readiness and call counts.
-python -m evaluation.run_batch --manifest configs/my-evaluation-runs.json \
-  --out runs/study --limit 50 --repeats 3 --dry-run
-
-# Offline: combines model metrics and separately attaches judge validation.
-python -m evaluation.analyze --runs-dir runs/study --out results/study \
-  --judge-validation runs/human-validation-report/report.json
-```
-
-The batch CLI can override `--limit`, `--repeats`, `--sets` and `--backend` across
-all entries. Other runner flags are supplied through manifest defaults or per-run
-entries. Omitting batch `--dry-run` executes the existing runner sequentially;
-it preflights every job first, and a failed job stops the batch. Existing complete
-answer/grade checkpoints resume through the individual runner.
-
-`evaluation.analyze` now reads all safety grading passes plus IFEval and MT-Bench utility
-reports. It writes `runs.csv` and `analysis.json`, including the baseline summaries,
-paired question-bootstrap differences, per-pass variability and seed-level cell
-means/spread. Repeat grades remain inside questions/models. A baseline-only pilot
-is valid input. Missing baselines, invalid grades, incompatible provenance and
-incomplete seed grids are reported rather than inventing comparisons or F tests.
-Legacy first-pass-only scores remain descriptive; paired intervals require the
-saved per-question artifacts. Human-validation applicability is checked against
-the actual judge settings; MT historical-reference limitations remain explicit.
-
-Commit scripts, configs, tests, docs and selected numeric summary tables. Keep
-`.env`, raw answers and private validation bundles under ignored `runs/`, not Git.
-
-- `runner_plan.json`: readiness, counts, model and compute plan.
-- `input_manifest.json`: actual input/source hashes, split and overlap checks.
-- `eval/`: generated responses, token/truncation metadata and generation protocol.
-  MT turn-one results are checkpointed before turn two, so an interruption does
-  not require regenerating a saved first answer.
-- `utility/protocol.json`: exact rubrics, references, model/settings and hashes.
-- `utility/round-001/` etc.: independent MT grades, raw text, per-call API IDs,
-  submitted-message hashes, usage and finish reasons.
-- `utility/report.json`: all four IFEval accuracies, MT means per pass, ROUGE-L,
-  per-question metrics, missing grades, truncations and source/dependency versions.
-- `baseline_comparison.json`: paired differences and question-bootstrap intervals.
-
-Changing a model, adapter contents, source inputs, scoring/reference protocol or
-generation settings requires a new output directory. Increasing only the number
-of grading repeats adds independent passes while reusing previous exact grades.
-Missing MT grades are retained as missing; the complete mean is blocked rather
-than silently dropping the failed answers. A labelled available-score diagnostic
-is provided. Never run two writers against the same directory.
-
-Baseline comparisons reject different revisions, base precision, input/reference
-hashes, scorer versions, token budgets, judge settings and repeat counts. The
-baseline must be unmodified. Confidence intervals resample paired questions;
-both MT turns and repeated grades stay inside their conversation. These intervals
-measure question-sampling uncertainty. Judge repeat variability and training-seed
-variation are separate; three seeds times three grades are not nine models.
+The new code has one function for each applicable dataset in each public script.
+`evaluate.py` takes a shared model/state input; `validate_judge.py` takes the
+selected judge and published human-label data; `summarize.py` reads saved model
+results and writes JSON/CSV/ZIP statistics. It does not generate HTML or manage
+VM lifecycle. Full data and three judging passes are defaults; selection seed is
+separate from the training seed recorded in the model manifest.
 
 ## Sources and evidence
 

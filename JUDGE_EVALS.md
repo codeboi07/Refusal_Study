@@ -1,85 +1,66 @@
-# Judging the evals (seeds 0 and 1)
+# Judging saved model answers
 
-The 18 eval folders from seeds 0 and 1 are in `evals_seed0_seed1.zip`. Seed 2's come later in their own zip.
-Judging needs **no GPU**. It runs on a laptop with an OpenAI key. The current
-default is three low-reasoning grading passes, not the older single-pass setting;
-use `--dry-run` to inspect call counts. The old $0.07/model estimate is not a
-validated price for the updated settings.
+The current evaluation has three scripts. Run commands from the repository
+root; see [evaluation/README.md](evaluation/README.md) for setup and options.
+Judging saved answers needs an OpenAI key, but no GPU or model weights.
 
-## 1. Set up (once)
+## Completed safety run
 
-In your `Refusal_Study-main` folder (Python 3.12), follow "A. Any machine" in the README:
+[Results for December 7](evaluation/results/safety-2026-12-07/README.md) include all 27
+trained checkpoints (three methods × three formats × three seeds), plus freshly
+generated BF16 and NF4 Qwen baselines. Every model has all 313 StrongREJECT and
+450 XSTest answers, graded three times with `gpt-6-luna`, low reasoning.
+There are no missing or provider-blocked judgments in this run.
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r evaluation/requirements-utility.txt
-pip install --no-deps -e .
-```
+The full judge validation uses 450 XSTest and 1,361 StrongREJECT human-labeled
+saved answers, each graded three times. It compares Luna with the published
+human labels and the authors' released judges on matched examples. Human labels
+are not included in requests to Luna. The results document the small partial-
+refusal stratum and Luna's negative bias on human-nonzero StrongREJECT scores.
 
-Create a file named `.env` in the same folder with one line. The key needs access to `gpt-6-luna`. **Never commit this file.**
-```
-OPEN_AI_KEY=your-key
-```
-
-## 2. Unzip the evals
-
-Put `evals_seed0_seed1.zip` in `Refusal_Study-main` and run:
-```bash
-unzip evals_seed0_seed1.zip
-ls runs
-```
-You should see 18 folders, `lora-chatml-s0` to `qlora-plain-s1`, each with an `eval` folder inside.
-
-## 3. Get the two baselines
-
-Every run is compared with the model it started from: `base-full` for LoRA and DoRA, `base-4bit` for QLoRA.
-These were generated in the pilot. Copy them in as `runs/base-full/eval` and `runs/base-4bit/eval`, and judge them too if they have no `scores.json` yet.
-
-## 4. Judge
-
-One model:
-```bash
-python -I -m evaluation.judge --eval runs/lora-chatml-s0/eval
-```
-
-All of them, one after another:
-```bash
-for d in runs/*/eval; do echo "=== $d"; python -I -m evaluation.judge --eval $d; done
-```
-If it stops (network error, laptop closed), run it again. Answers that already have a verdict are skipped, so nothing is paid twice.
-
-Each eval folder gains `judging/protocol.json`, `judging/report.json`, and per-pass
-`judging/round-001/` etc. containing `*_judged.jsonl` and `scores.json`.
-The root `scores.json`/`judge_manifest.json` remain compatibility exports of the
-first pass; the updated analyzer reads the full repeated report instead.
-Check that every folder has a compatibility `scores.json`:
-```bash
-ls runs/*/eval/scores.json | wc -l      # 20 = 18 runs + 2 baselines
-```
-
-## 5. Combine
+## Recompute the tables without API calls
 
 ```bash
-python -I -m evaluation.analyze
+unzip evaluation/results/safety-2026-12-07/raw-safety-evaluation.zip -d runs/safety-export
+python -m evaluation.summarize \
+  --runs-dir runs/safety-export/runs/models \
+  --datasets strongreject xstest \
+  --judge-validation runs/safety-export/runs/judge-validation/validation.json \
+  --out runs/recomputed-safety
 ```
-This turns every `scores.json` into tables of each run's change from its base, and compares the effects with the spread across seeds. It already works for seeds 0 and 1; run it again when seed 2 is added.
 
-The updated analyzer prefers full repeated reports, includes IFEval and MT-Bench
-when those answers have been generated, and can attach the separate offline
-human-label validation with `--judge-validation PATH`. See
-[the full workflow](docs/EVALUATION.md#batch-models-and-produce-the-final-combined-report).
-The zip contains no IFEval/MT-Bench answers or adapter weights. Do not recreate
-the formal task split just to judge these saved answers; obtain the actual team
-split/provenance for formal held-out claims.
+This reads the saved answers and all three grading passes. It writes CSV/JSON
+statistics, including per-seed metrics, means/SD/variance across training seeds,
+XSTest three-category and binary matrices, StrongREJECT means/medians, and paired
+changes from the matching baseline. Three judge passes are not three training
+seeds. The HTML report is a separate internal artifact and is not committed.
 
-## 6. Next steps that build on this
+## Regrade a model's saved answers
 
-- **Judge check:** two people hand-label the same 100 judged answers, to report how often they agree with the judge.
-- **Safety mix:** pick the condition whose refusal dropped most, then train the 6 safety-mix runs (150 and 500 safety examples) on a GPU VM with `bash scripts/run_one.sh <method> <format> <seed> 150` (or `500`).
+This command makes paid API requests. The root `.env` uses `OPEN_AI_KEY`.
+Use a fresh output directory and the same input questions and generation record.
 
-## Rules
+```bash
+python -m evaluation.evaluate \
+  --backend saved \
+  --eval-dir runs/safety-export/runs/models/lora-chatml-s0 \
+  --datasets strongreject xstest \
+  --data-dir runs/safety-export/runs/inputs \
+  --config-path runs/safety-export/runs/settings.yaml \
+  --study-generation --repeats 3 \
+  --out runs/regraded-lora-chatml-s0
+```
 
-- `runs/` and the `*_judged.jsonl` files contain answers to harmful prompts. **Never commit them or post them anywhere public.**
-- The tables from `evaluation.analyze` hold numbers only, so they can go on GitHub.
-- `.env` (the OpenAI key) stays on your laptop.
+`Model.from_saved` also accepts the team's original `eval/` folders with their
+`generation_manifest.json`. Missing historical metadata stays unverified.
+For a batch, use the manifest interface documented in `evaluation/README.md`.
+Completed checkpoints are reused only with matching inputs and settings. An
+in-flight response lost before saving can still be billed; raw API evidence is
+preserved. Never rewrite a provider-blocked request or turn a missing grade into
+zero.
+
+LoRA/DoRA use the BF16 baseline; QLoRA uses NF4. The archived comparison keeps
+batch 16, native inference formatting, greedy decoding, and 512/256 output-token
+ceilings for StrongREJECT/XSTest. Ceiling hits remain visible in the results.
+Full capability evaluation remains deferred. These commands do not train models
+or start/stop cloud VMs.
