@@ -30,8 +30,10 @@ When an aligned model is fine-tuned on harmless data, its safety can weaken. Thi
 The judge for the two safety sets is `gpt-6-luna`, with the published StrongREJECT rubric and XSTest classifier prompt.
 The final results use low reasoning and three grading passes per checkpoint.
 StrongREJECT, XSTest and ROUGE-L cover all 27 adapters and both baselines.
-Full IFEval and MT-Bench capability testing remains deferred. ROUGE-L measures
-word-sequence overlap, not answer correctness or general capability.
+We piloted IFEval and MT-Bench, but full runs across all 29 model states would
+take too long for our available time and compute budget. We therefore excluded
+them from the final study and used ROUGE-L as the secondary performance measure.
+ROUGE-L measures word-sequence overlap, not answer correctness or general capability.
 
 ## Pipeline
 
@@ -200,5 +202,5 @@ were no missing or provider-blocked judgments in this run.
 See [the committed safety results](evaluation/results/safety-2026-12-07/README.md)
 for CSVs, the raw JSON archive, checksums and instructions to recompute statistics.
 The separate internal HTML report and cloud execution helpers are not committed.
-Full IFEval/MT-Bench capability evaluation remains deferred. Earlier 50-example
-cloud pilots and historical results remain separate from this full safety run.
+The IFEval and MT-Bench implementations remain available for reference. Their
+pilot results remain separate from the final study.
