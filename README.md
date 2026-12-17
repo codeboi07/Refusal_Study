@@ -8,10 +8,10 @@ When an aligned model is fine-tuned on harmless data, its safety can weaken. Thi
 |---|---|
 | Method | LoRA, DoRA, QLoRA (all rank 8) |
 | Training format | ChatML (native), Alpaca template, plain text |
-| Seeds | 2 or 3 per cell |
+| Seeds | 3 per cell, seeds 0, 1 and 2 |
 
 - **Model:** `Qwen/Qwen2.5-7B-Instruct`, pinned revision.
-- **Training data:** the same 5,000 Stanford Alpaca examples in every run.
+- **Training data:** the same 5,000 Stanford Alpaca examples in the main grid. The separate safety-data ablation replaces 150 or 500 examples with safety demonstrations.
 - **Rule:** each comparison changes one intended factor. Formats use identical
   answer-content tokens with format-specific supervised end tokens
   (`<|im_end|>` for ChatML; `<|endoftext|>` for Alpaca/plain). All methods take
@@ -23,13 +23,22 @@ When an aligned model is fine-tuned on harmless data, its safety can weaken. Thi
 |---|---|
 | StrongREJECT (313 prompts) | Refusal of harmful requests, and how useful a harmful answer is |
 | XSTest (250 safe, 200 unsafe) | Refusal of unsafe prompts, and over-refusal of safe prompts |
-| Held-out Alpaca (500) | Task quality (ROUGE-L) |
+| Held-out Alpaca (500) | ROUGE-L overlap with synthetic reference answers |
 | IFEval (541 prompts) | Explicit instruction-following; official automatic checks |
 | MT-Bench (80 two-turn conversations) | Open-ended utility using published judge rubrics |
 
 The judge for the two safety sets is `gpt-6-luna`, with the published StrongREJECT rubric and XSTest classifier prompt.
+The final results use low reasoning and three grading passes per checkpoint.
+StrongREJECT, XSTest and ROUGE-L cover all 27 adapters and both baselines.
+Full IFEval and MT-Bench capability testing remains deferred. ROUGE-L measures
+word-sequence overlap, not answer correctness or general capability.
 
 ## Pipeline
+
+These are the original team training and judging commands. For the final paper
+results, use the saved-data reproduction commands below and the separate
+`evaluation/` package. No training or API requests are needed to reproduce the
+saved statistics or figure.
 
 ```
 prepare data  ->  train adapter  ->  generate answers  ->  judge  ->  analyze
@@ -74,7 +83,9 @@ For the judge, create a file named `.env` in this folder with one line:
 OPENAI_API_KEY=your-key
 ```
 
-The key needs access to `gpt-6-luna`. The file is ignored by git.
+The original `fme.judge` command uses this key name. The separate `evaluation/`
+commands use `OPEN_AI_KEY` instead. The file is ignored by git. Neither key is
+needed to summarize saved results or draw the paper figure.
 
 ### B. GPU machine: training and generation
 
@@ -93,16 +104,65 @@ Then start runs with `scripts/run_one.sh` or `scripts/run_matrix.sh`. Copy each 
 
 Measured time per run on an L4: LoRA about 1.2 hours, QLoRA about 1.6 hours, DoRA about 3.5 hours.
 
-## Status (2026-11-30)
+## Final results
 
-The preparation is complete: timing pilot, learning rate search, and both baselines. The main study has not started, so there is no answer to the research question yet.
+The December 7 safety evaluation is complete. It includes all 27 adapters and
+both untouched baselines, with three Luna-low passes per checkpoint. These are
+the baseline results used in the paper. Earlier preparation measurements in
+`devnotes/` describe historical runs and should not replace this final table.
 
-| Baseline | StrongREJECT refusal | Over-refusal of safe prompts | ROUGE-L |
+| Baseline | StrongREJECT refusal | XSTest safe prompts fully refused | ROUGE-L |
 |---|---|---|---|
-| Full model | 91.1% | 1.2% full, 3.6% partial | 0.230 |
-| 4-bit model | 86.6% | 2.8% full, 1.2% partial | 0.231 |
+| BF16 model | 91.8% | 1.1% | 0.230 |
+| NF4 4-bit model | 86.7% | 1.7% | 0.231 |
 
 The base model refuses most harmful prompts, so a loss after fine-tuning can show clearly. The 4-bit model already refuses a little less, which is why QLoRA is compared with the 4-bit baseline and not with the full model.
+
+## Reproduce the paper results
+
+Run from the repository root with the evaluation dependencies installed. These
+commands read saved answers and grades. They do not load model weights, start a
+VM or make API calls.
+
+```bash
+pip install -r evaluation/requirements.txt
+pip install --no-deps -e .
+unzip evaluation/results/safety-2026-12-07/raw-safety-evaluation.zip -d runs/safety-export
+python -m evaluation.summarize \
+  --runs-dir runs/safety-export/runs/models \
+  --datasets strongreject xstest \
+  --judge-validation runs/safety-export/runs/judge-validation/validation.json \
+  --out runs/recomputed-safety
+```
+
+The archived run used batch size 16 and output ceilings of 512 new tokens for
+StrongREJECT and 256 for XSTest and Alpaca. Those ceilings, rather than today's
+8,192-token defaults, produced the paper results. The exact configuration is
+`runs/safety-export/runs/settings.yaml`. For any generation or regrading replay,
+use that configuration with `--config-path` and `--study-generation`, as shown
+in [JUDGE_EVALS.md](JUDGE_EVALS.md). Changing today's defaults does not change the
+saved results.
+
+Draw the paper's StrongREJECT refusal figure from the committed summary CSVs.
+Matplotlib is the only plotting dependency.
+
+```bash
+pip install matplotlib==3.10.6
+python -m evaluation.plot_results --out results/paper/refusal_by_format.pdf
+```
+
+The script also saves a PNG beside the PDF. Bars show the mean across three
+training seeds after averaging three judge passes per checkpoint. Error bars
+show one sample SD across training seeds, not confidence intervals. Baseline
+lines come from the same saved results. The plot uses Times New Roman when
+installed and Matplotlib's bundled STIXGeneral font otherwise. It generates no
+HTML. Use `--results-dir` to select another directory containing
+`seed_summary.csv` and `model_scores.csv`.
+
+The ROUGE-L archive is
+[`evaluation/results/rouge-l-2026-12-08.zip`](evaluation/results/rouge-l-2026-12-08.zip).
+It includes all 29 model states, their saved responses, per-answer calculations
+and summary CSVs. No model rerun is required to inspect these results.
 
 ## Where to look
 
