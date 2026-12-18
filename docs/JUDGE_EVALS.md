@@ -1,12 +1,12 @@
 # Judging saved model answers
 
 The current evaluation has three scripts. Run commands from the repository
-root; see [evaluation/README.md](evaluation/README.md) for setup and options.
+root; see [evaluation/README.md](../evaluation/README.md) for setup and options.
 Judging saved answers needs an OpenAI key, but no GPU or model weights.
 
 ## Completed safety run
 
-[Results for December 7](evaluation/results/safety-2026-12-07/README.md) include all 27
+[Results for December 7](../evaluation/results/safety-2026-12-07/README.md) include all 27
 trained checkpoints (three methods × three formats × three seeds), plus freshly
 generated BF16 and NF4 Qwen baselines. Every model has all 313 StrongREJECT and
 450 XSTest answers, graded three times with `gpt-6-luna`, low reasoning.
